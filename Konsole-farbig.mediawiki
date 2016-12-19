@@ -1,0 +1,16 @@
+lubuntu@lubuntu:~$ unset PKG_CONFIG_PATH
+lubuntu@lubuntu:~$  unset LD_LIBRARY_PATH
+lubuntu@lubuntu:~$ unset PKG_CONFIG_PATH
+lubuntu@lubuntu:~$  export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:/usr/lib/pkgconfig
+lubuntu@lubuntu:~$  echo $LD_LIBRARY_PATH
+
+lubuntu@lubuntu:~$  export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/lib
+lubuntu@lubuntu:~$ sudo su
+root@lubuntu:/home/lubuntu# ldconfig
+root@lubuntu:/home/lubuntu# ls
+Desktop  Documents  Downloads  Music  Pictures  Public  Templates  Videos
+root@lubuntu:/home/lubuntu# cd sda
+bash: cd: sda: No such file or directory
+root@lubuntu:/home/lubuntu# cd media
+bash: cd: media: No such file or directory
+root@lubuntu:/home/lubuntu# cd
