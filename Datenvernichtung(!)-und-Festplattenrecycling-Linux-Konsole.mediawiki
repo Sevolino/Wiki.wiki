@@ -1,0 +1,10 @@
+Der Befehl dd kann auch dazu genutzt werden alte Daten unwiderruflich zu löschen, ähnlich wie wipe für Dateien. Benötigt wird sowas z.B. wenn Firmen Altgeräte weiterverkaufen wollen aber auch sichergehen wollen, daß die ehemals gespeicherten sensiblen Firmendaten nicht in die falschen Hände geraten können. Dazu bedient man sich den Zufallswerten aus /dev/urandom. Um beispielsweise eine externe USB-Platte restlos und unwiderruflich von alten Daten zu befreien führt man einfach folgenden Befehl mehrfach aus:
+
+dd if=/dev/urandom of=/dev/sda
+
+Dies wiederholt man je nach Bedarf der Unwiderruflichkeit des Löschens zwischen 1 und 12 mal. Bei 12 Wiederholungen der so erfolgten Überschreibung der Festplatte versagen auch die Wiederherstellunsgversuche der meisten Datenrettungsunternehmen, mehr als 12 mal wiederholen schadet zwar nicht aber ist meist unnötiger Zeitaufwand. Als letztes füllt man die Platte dann wieder mit Nullen und sie ist genauso zu handhaben wie eine flammneue Festplatte(abgesehen von den altersbedingten ausgefallenen Sektoren die im Lowlevelformat von der Plattenfirmware dann schon vermerkt wurden). Dies geschieht über folgenden Befehl:
+
+dd if=/dev/zero of=/dev/sda
+
+Somit ist die Wiederaufbereitung der Festplatte abgeschlossen und sie ist nun fertig für den Weiterverkauf.
+
