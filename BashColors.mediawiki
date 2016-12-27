@@ -12,18 +12,23 @@ Add the following contents to the system-wide configuration file /etc/bash.bashr
 export LS_OPTIONS='--color=auto'
 eval "`dircolors`"
 alias ls='ls $LS_OPTIONS'
+
+
 Apply changes by executing the command
 
 
 ~$ source /etc/bash.bashrc; source ~/.bashrc
+
 Or by executing
 
 
 ~$ exec bash
+
 Now test to make sure that changes were applied
 
 
 ~$ ls
+
 The output of commands should appear in color.
 
 Links
