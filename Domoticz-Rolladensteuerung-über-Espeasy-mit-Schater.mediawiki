@@ -1,0 +1,45 @@
+In Domoticz Dummy erstellen  ---> Idx merken
+
+In Espeasy
+
+Devices:
+
+<>	Task	Device	Name	Port	IDX/Variable	GPIO	Values
+Edit	1	Switch input	rauf            127	GPIO-0	Switch: 1
+Edit	2	Switch input	runter		127	GPIO-2	runter: 1
+
+Edit 1
+
+Device:	              rauf
+Name:                 rauf
+Delay:	              0
+IDX / Var:            127
+1st GPIO:             GPIO-0
+Pull UP:              ja
+Inversed:             nein
+Switch Type:          Switch
+Switch Button Type:   Push Button active low	
+
+
+Edit 2
+
+Device:	              runter
+Name:                 runter
+Delay:	              0
+IDX / Var:            127
+1st GPIO:             GPIO-2
+Pull UP:              nein
+Inversed:             nein
+Switch Type:          Switch
+Switch Button Type:   Push Button active high	
+
+
+
+Relay an z.B. GPIO-12
+
+In Domoticz Schalter bearbeiten
+
+Befehl:
+
+Ein:   http://192.168.2.180/control?cmd=GPIO,12,0
+Aus:   http://192.168.2.180/control?cmd=GPIO,12,1
