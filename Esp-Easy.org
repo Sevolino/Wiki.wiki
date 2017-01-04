@@ -55,3 +55,8 @@ In Domoticz the commands to control the sonoff relais are :
 
 http://192.168.2.158/control?cmd=event,SwitchUp
 http://192.168.2.158/control?cmd=event,SwitchDown
+
+
+On Rules#Timer=1 do  //When Timer1 expires, do
+  SendToHTTP 192.168.0.243,8080,/json.htm?type=command&paramm=switchlight&idx=174&switchcmd=On
+endon
