@@ -1,0 +1,57 @@
+* Esp Easy
+
+** GPIO steuern
+
+We do not have to select a task to control basic GPIO output.
+
+** Basic on/off
+
+We can control the pin with simple http url commands. 
+
+To change the pin to high or low steady output:
+
+*** http://<ESP IP address>/control?cmd=GPIO,<pin>,0
+
+*** http://<ESP IP address>/control?cmd=GPIO,<pin>,1
+
+http://192.168.2.180/control?cmd=GPIO,12,0
+
+[[http://www.letscontrolit.com/wiki/index.php/GPIO]]
+
+
+*Bsp:
+on SwitchUp do
+  gpio 13,1
+  gpio 16,0
+endon
+
+on SwitchDown do
+  gpio 16,1
+  gpio 13,0
+endon
+
+on SwitchUp#Switch=0 do 
+  gpio 13,1
+  gpio 16,0
+endon
+
+on SwitchDown#Switch=0 do 
+  gpio 16,1
+  gpio 13,0
+endon
+
+on SwitchUp#Switch=1 do 
+  gpio 13,1
+  gpio 16,1
+endon
+
+on SwitchDown#Switch=1 do 
+  gpio 13,1
+  gpio 16,1
+endon
+
+In ESPEasy the relais is called Switch1 on GPIO-0
+In Domoticz the commands to control the sonoff relais are : 
+
+http://192.168.2.158/control?cmd=event,SwitchUp
+http://192.168.2.158/control?cmd=event,SwitchDown
