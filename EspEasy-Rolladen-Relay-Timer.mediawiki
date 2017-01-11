@@ -1,6 +1,7 @@
 Domoticz- Switch
 
 SwitchDown  http://192.168.2.176/control?cmd=GPIO,12,0	
+
 SwitchUp    http://192.168.2.176/control?cmd=GPIO,13,0
 
 
