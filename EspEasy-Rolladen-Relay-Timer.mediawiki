@@ -1,3 +1,9 @@
+Domoticz- Switch
+
+SwitchDown  http://192.168.2.176/control?cmd=GPIO,12,0	
+SwitchUp    http://192.168.2.176/control?cmd=GPIO,13,0
+
+
 on SwitchUp#Switch=0 do 
   gpio,12,1
   gpio,14,1 // AC off
