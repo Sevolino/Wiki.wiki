@@ -1,3 +1,25 @@
+http://esp8266-server.de/Tipps.html
+
+# Adapter Plate With IO Lead Out For ESP-07 ESP-08 ESP-12
+
+Adapter Platine bei DX.com gekauft und mein ESP-Modul angebraten. Denn die haben falsche Beschaltung vom Spannungsregler in der Platine. Dabei war ein LM1117 Spannungsregler. In der Beschaltung bekam ESP-07 +5V. Auf dem Bild sehen Sie richtige Beschaltung vom Spannungsregler. Außerdem fehlt auf der Platine ein Puffer Kondensator an 3,3V –Seite. Es muss mindestens 100uF sein, denn ESP8266 Modul erzeugt kurzzeitig die Strompiks von 400mA.
+
+![](http://esp8266-server.de/dateien/Tipps/reg_gr.JPG)
+
+
+# AMS1117-3.3V	HT7333
+	
+Vorteile / Nachteile 
++ Kann 700mA liefern 
++ Kann vom 12V gespeist werden 
++ Leicht zu beschaffen 
+- Mindestspannung ist 3,3V+1,25V=4,55V 
+- Eigenverbrauch 5mA (würde jede Batterie entleeren)
+- Passt nicht auf die ESP-07 Adapterplatine
+- 100uF Siebkondensator laut Datenblatt 
+
+![](http://esp8266-server.de/dateien/Tipps/AMS1117_Bild.png)
+
 # 5V to 3,3V
 
 The 0 Ohm resistor is a bypass for the SOT-89 voltage regulator. Some boards come with a higher resistance, which I've just left in place. I've soldered in an HT7333 linear regulator and removed the 0 Ohm resistor. Works fine from a 5V supply now. I soldered a 22uF tantalum cap across the regulator's Vin and GND lines. Not sure if the ESP8266 module has input decoupling capacitors (eliminating the need for a tantalum cap across Vout and GND), but it should. - See more at: http://www.esp8266.com/viewtopic.php?f=11&t=3089&sid=ea3f5f8dc4277b96f0fa30647174f4c2&start=4#sthash.53jt7yMD.dpuf
@@ -58,4 +80,3 @@ Hallo Thomas,
 der C1 ist ein Elko. Dieser bleibt drin. ggf kannst Du den Wert erhöhen. Es macht Sinn, sehr nahe am Esp8226 noch einen 100nF Keramikkondensator einzubauen.
 Grund: Elkos haben eine nicht zu vernachlässigende Induktivität und sind deshalb nicht sehr „schnell“. Diese Störungen erwischst Du am besten mit dem zusätzlichen Keramikkondensator. Der Kondensator soll nahe am Esp sitzen, damit auf der Strecke zwischen Kondensator und Esp nichts einkoppeln kann.
 
-![](https://raw.githubusercontent.com/NemoN/esp8266-wifi-relay/master/pics/schema.png)
