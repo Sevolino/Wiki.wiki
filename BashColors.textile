@@ -1,4 +1,4 @@
-BashColors
+# BashColors
 
 Translations: Русский
 
@@ -22,7 +22,7 @@ Apply changes by executing the command
 Or by executing
 
 
-~$ exec bash
+## ~$ exec bash
 
 Now test to make sure that changes were applied
 
@@ -34,3 +34,14 @@ The output of commands should appear in color.
 Links
 
 http://unix.stackexchange.com/questions/10750/why-is-debians-root-shell-colorless
+
+
+
+# Shellskripte unabhängig vom Dateinamen einfärben
+Manuell
+Die Entscheidung darüber, ob und wie eine Datei eingefärbt wird, fällt Nano aufgrund des Dateinamens. So steht z.B. in der sh.nanorc:
+
+syntax "sh" "\.sh$"
+Dies führt dazu, dass Dateien, deren Namen auf .sh enden, mit diesem Schema eingefärbt werden. Oftmals haben Shell-Skripte jedoch keine besondere Dateiendung und werden deshalb von Nano nicht erkannt. In diesem Fall kann man mit folgendem Befehl die Einfärbung mit dem Schema "sh" erzwingen:
+
+nano -Y sh [Datei] 
