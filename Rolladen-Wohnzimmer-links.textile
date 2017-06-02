@@ -1,0 +1,39 @@
+on SwitchUp do
+  gpio,13,0 // Sicherung Relay 2 aus
+  Button#Switch,1,1
+  timerSet 1,1 // wait 1s
+endon
+
+on Rules#Timer=1 do
+  gpio,12,1 // Relay 1 an 
+  timerSet 3,35
+endon
+
+on SwitchDown do
+  gpio,12,0 // Sicherung Relay 1 aus
+  Button#Switch,1,0
+  timerSet 2,1
+endon
+
+on Rules#Timer=2 do
+  gpio,13,1 // Relay 2 an
+  timerSet 3,30
+endon
+
+on Rules#Timer=3 do
+  gpio,12,0
+  gpio,13,0
+endon
+
+on SwitchStop do
+  gpio,12,0 //  Relay 1 aus
+  gpio,13,0 //Relay 2 aus
+endon
+
+on Button#Switch do
+  if [Button#Switch]=0
+    event SwitchUp
+  else
+    event SwitchDown
+  endif
+endon
