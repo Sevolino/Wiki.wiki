@@ -1,0 +1,69 @@
+``### UDP-Port   65500``
+
+``### Nummer Esp-Controller``
+``Küche 1``
+``Schlafzimmer 2``
+``Wohnzimmer links 3``
+``Wohnzimmer rechts 4``
+
+``Garten Temp etc 6``
+
+``#Rules zum schalten aller Rolläden``
+
+``on SwitchDown do``
+  ``gpio,13,0 // Sicherung Relay 2 aus``
+  ``timerSet 1,1 // wait 1s``
+``endon``
+
+``on Rules#Timer=1 do``
+  ``gpio,12,1 // Relay 1 an ``
+  ``timerSet 3,35``
+``endon``
+
+``on SwitchUp do``
+  ``gpio,12,0 // Sicherung Relay 1 aus``
+  ``//Button#SwitchButton,1,0``
+  ``timerSet 2,1``
+``endon``
+
+``on Rules#Timer=2 do``
+  ``gpio,13,1 // Relay 2 an``
+  ``timerSet 3,30``
+``endon``
+
+``on Rules#Timer=3 do``
+  ``gpio,12,0``
+  ``gpio,13,0``
+``endon``
+
+``on SwitchStop do``
+  ``gpio,12,0 //  Relay 1 aus``
+  ``gpio,13,0 //Relay 2 aus``
+``endon``
+
+``on SwitchAllUp do``
+  ``sendTo 1,event,SwitchUp``
+  ``event SwitchUp``
+  sendTo 1,event,SwitchUp2``
+  sendTo 3,event,SwitchUp``
+  sendTo 4,event,SwitchUp
+  SendToHTTP 192.168.1.100,8080,/json.htm?type=param=switchlight&command&idx=25&switchcmd=Off``
+``endon``
+
+
+on SwitchAllDown do``
+  sendTo 1,event,SwitchDown``
+  event SwitchDown``
+  sendTo 1,event,SwitchDown2``
+  sendTo 3,event,SwitchDown``
+  sendTo 4,event,SwitchDown``
+  SendToHTTP 192.168.1.100,8080,/json.htm?type=param=switchlight&command&idx=25&switchcmd=On``
+endon``
+
+on Button#SwitchButton do``
+  if [Button#SwitchButton]=0``
+  event SwitchUp
+  else
+  event SwitchDown
+  endif
+ endon
