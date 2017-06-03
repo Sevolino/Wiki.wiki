@@ -2,6 +2,11 @@
 
 http://192.168.1.100:8080/
 
+
+## Temp Hum Rain Sensor Garten
+
+http://192.168.1.102/
+
 ## Rolladen Wohnzimmer rechts
 
 http://192.168.1.105/
@@ -12,7 +17,7 @@ http://192.168.1.105/control?cmd=event,SwitchUp
 
 http://192.168.1.105/control?cmd=event,SwitchDown
 
-### Rolladen Wohnzimmer links
+## Rolladen Wohnzimmer links
 
 http://192.168.1.121/
 
@@ -22,7 +27,7 @@ http://192.168.1.121/control?cmd=event,SwitchUp
 
 http://192.168.1.121/control?cmd=event,SwitchDown
 
-### Rolladen Küche 
+## Rolladen Küche 
 
 http://192.168.1.109/
 
