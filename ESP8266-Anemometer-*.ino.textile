@@ -13,9 +13,9 @@
 #define WindVanePin (A0)       // The pin the wind vane sensor is connected to
 #define VaneOffset 0        // define the anemometer offset from magnetic north
 
-const char* ssid     = "Cloudburst";
-const char* password = "BiggiKatze56479";
-const char* host = "192.168.1.100";
+const char* ssid     = "*********";
+const char* password = "*********";
+const char* host = "**********";
 const int   port = 8080;
 int idx = 817; //IDX for this virtual sensor, found in Setup -> Devices
 HTTPClient http;
