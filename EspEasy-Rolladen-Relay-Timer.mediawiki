@@ -5,35 +5,40 @@ SwitchDown  http://192.168.2.176/control?cmd=GPIO,12,0
 SwitchUp    http://192.168.2.176/control?cmd=GPIO,13,0
 
 
-on SwitchUp#Switch=0 do 
-  gpio,12,1
-  gpio,14,1 // AC off
-  gpio,16,1 // Relay up
-  timerSet 1,1 // wait 1s
+on SwitchUp do
+  if [Relais2#Switch]=0
+    gpio,13,1   // Relay 2 aus
+    timerSet 1,1
+  else
+    gpio,12,0
+    timerSet 2,35
+  endif
 endon
 
 on Rules#Timer=1 do
-  gpio,14,0 // AC=on 
-  timerSet 3,60 
-endon
-
-on SwitchDown#Switch=0 do
-  gpio,13,1
-  gpio,14,1 // AC off
-  timerSet 2,1
+  gpio,12,0
+  timerSet 2,35
 endon
 
 on Rules#Timer=2 do
-  gpio,16,0 // change duration
-  gpio,14,0 // AC on
-  timerSet 3,60
+  gpio,12,1
 endon
 
+on SwitchDown do
+  if [Relais1#Switch]=0
+    gpio,12,1   // Relay 2 aus
+    timerSet 3,1
+  else
+    gpio,13,0
+    timerSet 4,35
+  endif
+endon
 
 on Rules#Timer=3 do
-  gpio,14,1 
-  gpio,16,1
-  gpio,12,1 
-  gpio,13,1
+  gpio,13,0
+  timerSet 4,35
 endon
 
+on Rules#Timer=4 do
+  gpio,13,1
+endon
