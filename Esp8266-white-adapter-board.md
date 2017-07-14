@@ -8,6 +8,7 @@ Adapter Platine bei DX.com gekauft und mein ESP-Modul angebraten. Denn die haben
 
 
 # AMS1117-3.3V	HT7333
+![](http://karuppuswamy.com/wordpress/wp-content/uploads/2015/03/AMS1117.png)
 	
 Vorteile / Nachteile 
 + Kann 700mA liefern 
