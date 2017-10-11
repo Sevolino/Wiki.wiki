@@ -24,3 +24,6 @@ with content
 /storage/hyperion/bin/hyperiond.sh /storage/.config/hyperion.config.json > /storage/logfiles/hyperion.log 2>&1 &
 5) Put hyperion.config.json in /storage/.config
 6) Restart 
+
++++++++++++++++++Funktioniert!!!!!!!!!!!!!!
+https://community.openhab.org/t/kodi-hyperion-on-off/26860/10
