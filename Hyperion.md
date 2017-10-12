@@ -27,3 +27,15 @@ with content
 
 +++++++++++++++++Funktioniert!!!!!!!!!!!!!!
 https://community.openhab.org/t/kodi-hyperion-on-off/26860/10
+
+hyperion-remote --effect 'Knight rider' --effectArgs '{ "speed" : 1.0, "fadeFactor" : 0.7, "color" : [0,255,0] }'
+
+
+---------------
+OSMC Startup service at boot
+
+sudo cp hyperion.service hyperion3.service
+sudo cp hyperion.service hyperion3.service
+osmc@osmc:/etc/systemd/system$ sudo nano hyperion3.service
+osmc@osmc:/etc/systemd/system$ sudo systemctl daemon-reload                                      osmc@osmc:/etc/systemd/system$ sudo systemctl start hyperion3.service
+osmc@osmc:/etc/systemd/system$ sudo systemctl status hyperion3.service
