@@ -1,13 +1,5 @@
-Domoticz- Switch
-
-SwitchDown  http://192.168.2.176/control?cmd=GPIO,12,0	
-
-SwitchUp    http://192.168.2.176/control?cmd=GPIO,13,0
-
-
-                                           //Rolladen1
 on SwitchDown do
-  TaskValueSet,9,1,1
+  TaskValueSet,5,1,1
   if [Relais2#Switch]=1
     gpio,13,0   // Relay 4 aus
     Delay 500
@@ -16,60 +8,35 @@ on SwitchDown do
 endon
 
 on SwitchUp do
-  TaskValueSet,9,1,0
+  TaskValueSet,5,1,0
   if [Relais1#Switch]=1
     gpio,12,0   // Relay 2 aus
     Delay 500
   endif
-    LongPulse,13,1,25
-endon
-                                                 //Rolladen2
-on SwitchDown2 do
-  TaskValueSet,8,1,1
-  if [Relais4#Switch]=1
-    gpio,5,0   // Relay 4 aus
-    Delay 500
-  endif
-    LongPulse,4,1,25
+    LongPulse,13,1,30
 endon
 
-on SwitchUp2 do
-  TaskValueSet,8,1,0
-  if [Relais3#Switch]=1
-    gpio,4,0   // Relay 2 aus
-    Delay 500
-  endif
-    LongPulse,5,1,25
-endon
-
-                                             //Stop
 on SwitchStop do
   gpio,12,0 //  Relay 1 aus
   gpio,13,0 //Relay 2 aus
-  gpio,4,0 //  Relay 3 aus
-  gpio,5,0 //Relay 4 aus
-endon
-                                            //Schalter 1
-on Schalter1#Switch1 do
-  if [Rolladen#links]=1
-    event SwitchUp
-  else
-    event SwitchDown
-  endif
-endon
-                                           //Schalter 2
-on Schalter2#Switch2 do
-  if [Rolladen2#rechts]=1
-    event SwitchUp2
-  else
-    event SwitchDown2
-  endif
-endon
-                                           //Schalter 3
-on Schalter3#SwitchStop do
-    event SwitchStop
 endon
 
-On Clock#Time=Sun,00:00 do // Reboot all controller
+on Schalter1#Hoch do
+  if [Relais2#Switch]=0
+    event SwitchUp
+  else
+    event SwitchStop
+  endif
+endon
+
+on Schalter2#Runter do
+  if [Relais1#Switch]=0
+    event SwitchDown
+  else
+    event SwitchStop
+  endif
+endon
+
+On Clock#Time=All,00:00 do // Reboot all controller
   Reboot
 endon
