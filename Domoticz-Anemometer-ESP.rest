@@ -1,0 +1,237 @@
+#include <ESP8266WiFi.h>
+#include <ESP8266HTTPClient.h>
+#include <Wire.h>
+#include <Time.h>
+
+#define anemometerPin (4)
+#define WindVanePin (A0)       // The pin the wind vane sensor is connected to
+#define VaneOffset 0        // define the anemometer offset from magnetic north
+
+const char* ssid     = "Cloudburst";
+const char* password = "JuppQuadrat2";
+const char* host = "192.168.1.100";
+const int   port = 8080;
+const int   watchdog = 60000; // Fréquence d'envoi des données à Domoticz - Frequency of sending data to Domoticz
+unsigned long previousMillis = millis();
+const uint8_t GPIOPIN[5] = {D1, D5, D6, D7, D8}; // Led
+
+HTTPClient http;
+
+const int meterPerPulse = 1.00584 ;             // number pulses/s for each m/s
+const unsigned long printDelay = 500UL ;     // delay for print loop
+const unsigned long printDelay5 = 2500UL ;     // delay for print loop
+unsigned long lastPrint = millis() ;        // timer for print loop
+int WS;        // speed miles per hour
+int WG;
+int WindSpeed;
+int WindGust;
+
+double lastWindSpeed = 0 ;
+const float windThreshold = 0.1 ;           // send only if change > threshold (m/s),
+
+int VaneValue;       // raw analog value from wind vane
+int Direction;       // translated 0 - 360 direction
+int CalDirection;    // converted value with offset applied
+int LastValue;
+String Heading;
+
+bool metric;
+
+void setup() {
+  Serial.begin(115200);
+  delay(10);
+  pinMode(anemometerPin, INPUT_PULLUP);
+
+
+  Serial.setDebugOutput(true);
+  Serial.println("Connecting Wifi...");
+
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+
+  for ( int x = 0 ; x < 5 ; x++ ) {
+    pinMode(GPIOPIN[x], OUTPUT);
+  }
+
+  Serial.println("");
+  Serial.println("WiFi connected");
+  Serial.println("IP address: ");
+  Serial.print(WiFi.localIP());
+
+}
+
+int value = 0;
+
+void loop() {
+  getWindDirection();                        // Only update the display if change greater than 5 degrees.
+  if (abs(CalDirection - LastValue) > 5)
+  {
+    LastValue = CalDirection;
+  }
+  unsigned long currentMillis = millis();
+  float frequency = measureFrequency() ;       // get the frequency (as often as possible)
+  float WS = frequency / meterPerPulse ;  // calculate m/s for pulses per second
+  if (now - lastPrint >   printDelay) {  // determine if significant change
+    if (abs(WS - lastWindSpeed) > windThreshold) {  // determine if significant change
+      lastWindSpeed = WS ;
+    }
+    if ( WS > WG ) {
+      WG = WS;
+    }
+  }
+
+  if (now - lastPrint >  (2 * printDelay)) {  // determine if significant change
+    if (abs(WS - lastWindSpeed) > windThreshold) {  // determine if significant change
+      lastWindSpeed = WS ;
+      if ( WS > WG ) {
+        WG = WS;
+      }
+    }
+  }
+  //Serial.println(WG);
+  if (now - lastPrint >  (3 * printDelay)) {  // determine if significant change
+    if (abs(WS - lastWindSpeed) > windThreshold) {  // determine if significant change
+      lastWindSpeed = WS ;
+      if ( WS > WG ) {
+        WG = WS;
+      }
+    }
+  }
+  //Serial.println(WG);
+  if (now - lastPrint > (5 * printDelay) ) {        // print every printDelay period
+    //  Serial.println(frequency);
+    if (abs(WS - lastWindSpeed) > windThreshold) {  // determine if significant change
+      lastWindSpeed = WS ;
+    }
+    if ( WS > WG ) {
+      WG = WS;
+    }
+  }
+
+    lastPrint = now() ;
+    //Serial.println(WS);
+    WindSpeed = WS * 10;
+    WindGust = WindGust * 10;
+    getHeading();
+    //    Serial.println(Heading);
+    //     getWindWirection(Direction);
+    //    Serial.println(CalDirection);
+    //printInfo();
+    /*
+        Wind
+        /json.htm?type=command&param=udevice&idx=IDX&nvalue=0&svalue=WB;WD;WS;WG;22;24 ----"GET /json.htm?type=command&param=udevice&idx="
+        IDX = id of your device (This number can be found in the devices tab in the column "IDX")
+        WB = Wind bearing (0-359)
+        WD = Wind direction (S, SW, NNW, etc.)
+        WS = 10 * Wind speed [m/s]
+        WG = 10 * Gust [m/s]
+        22 = Temperature
+        24 = Temperature Windchill
+    */
+    String url = "/json.htm?type=command&param=udevice&idx=1295&nvalue=0&svalue=";
+    url += String(CalDirection); url += ";";
+    url += String(Heading); url += ";";
+    url += String(WindSpeed); url += ";";
+    url += String(WindGust); url += ";";
+    url += String("22;24");
+
+
+    sendDomoticz(url);
+  }
+
+
+void sendToDomoticz(String url) {
+  Serial.print("connecting to ");
+  Serial.println(host);
+  Serial.print("Requesting URL: ");
+  Serial.println(url);
+  http.begin(host, port, url);
+  int httpCode = http.GET();
+  if (httpCode) {
+    if (httpCode == 200) {
+      String payload = http.getString();
+      Serial.println("Domoticz response ");
+      Serial.println(payload);
+    }
+  }
+  Serial.println("closing connection");
+  http.end();
+}
+
+
+// measure frequency of anemometer, non-blocking - should be called as often as possible
+float measureFrequency() {              // (could be an int type for this purpose)
+  const unsigned long period = 500UL ;      // measurement time (0,5 second)
+  static float lastFrequency = 0.0 ;        // local static, last frequency returned if no new measurement
+  static unsigned long lastRise = millis() ;    // local static stores time from last rise (period is measured from rise to rise)
+  static boolean lastState = false ;        // flag to detect new rise
+
+  unsigned long now = millis() ;          // current time
+  boolean currentState = (digitalRead(anemometerPin) == HIGH) ; // read state of anemometerpulse
+  if (now - lastRise > period) {          // no pulses in measurement window ->  frequency = 0
+    lastFrequency = 0 ;
+    lastRise = now ;
+  } else if (currentState && !lastState) {      // transition low to high == rising edge -> determine frequency
+    lastFrequency = period / (float)(now - lastRise) ; // frequency = 1/ period (all in milliseconds)
+    lastRise = now ;              // reset last rise timer
+  } // else no action: frequency stays stable during period
+  if (lastFrequency > WG) {
+    WG = lastFrequency;
+  }
+  lastState = currentState ;
+  return lastFrequency ;
+}
+
+//------------------------------
+// Get Wind Direction
+void getWindDirection() {
+
+  VaneValue = analogRead(WindVanePin);
+  Direction = map(VaneValue, 0, 1023, 0, 360);
+  CalDirection = Direction + VaneOffset;
+
+  if (CalDirection > 360)
+    CalDirection = CalDirection - 360;
+
+  if (CalDirection < 0)
+    CalDirection = CalDirection + 360;
+
+}
+
+// Converts compass direction to heading
+void getHeading() {   // void getHeading(int CalDirection) { //
+
+  if (CalDirection < 22) {
+    Heading = 'N';
+    //    Serial.print(" N");
+  } else if (CalDirection < 67) {
+    Heading = "NE";
+    //    Serial.print(" NE");
+  } else if (CalDirection < 112) {
+    Heading = 'E';
+    //    Serial.print(" E");
+  } else if (CalDirection < 157) {
+    Heading = "SE";
+    //    Serial.print(" SE");
+  } else if (CalDirection < 212) {
+    Heading = 'S';
+    //    Serial.print(" S");
+  } else if (CalDirection < 247) {
+    Heading = "SW";
+    //    Serial.print(" SW");
+  } else if (CalDirection < 292) {
+    Heading = 'W';
+    //    Serial.print(" W");
+  } else if (CalDirection < 337) {
+    Heading = "NW";
+    //    Serial.print(" NW");
+  } else {
+    Heading = 'N';
+    //    Serial.print(" N");
+  }
+}
+
+
